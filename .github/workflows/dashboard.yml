@@ -1,0 +1,43 @@
+name: 📱 Kindle Dashboard
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'   # 每 30 分鐘更新一次
+  workflow_dispatch:           # 手動觸發（測試用）
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write          # 允許 commit 回 repo
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install CJK fonts
+        run: sudo apt-get install -y fonts-noto-cjk
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install Pillow requests icalendar python-dateutil
+
+      - name: Generate dashboard
+        env:
+          GCAL_ICAL_URL: ${{ secrets.GCAL_ICAL_URL }}   # Google Calendar iCal URL
+        run: python generate_dash.py --out dashboard.png
+
+      - name: Commit & push
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dashboard.png
+          # 只在圖片有變化時才 commit
+          git diff --cached --quiet && echo "圖片無變化，跳過 commit" || \
+            git commit -m "🔄 dashboard $(date -u '+%Y-%m-%d %H:%M UTC')" && git push
