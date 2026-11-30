@@ -1,16 +1,16 @@
-name: 📱 Kindle Dashboard
+name: Kindle Dashboard
 
 on:
   schedule:
-    - cron: '*/30 * * * *'   # 每 30 分鐘更新一次
-  workflow_dispatch:           # 手動觸發（測試用）
+    - cron: '0 * * * *'
+  workflow_dispatch:
 
 jobs:
   generate:
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write          # 允許 commit 回 repo
+      contents: write
 
     steps:
       - name: Checkout
@@ -30,14 +30,22 @@ jobs:
 
       - name: Generate dashboard
         env:
-          GCAL_ICAL_URL: ${{ secrets.GCAL_ICAL_URL }}   # Google Calendar iCal URL
+          GCAL_ICAL_URL: ${{ secrets.GCAL_ICAL_URL }}
         run: python generate_dash.py --out dashboard.png
 
-      - name: Commit & push
+      - name: Resize for Kindle PW2 758x1024
         run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          python - <<'EOF'
+from PIL import Image
+img = Image.open('dashboard.png').convert('L')
+img = img.resize((758, 1024), Image.LANCZOS)
+img.save('dashboard.png')
+EOF
+
+      - name: Commit and push
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add dashboard.png
-          # 只在圖片有變化時才 commit
-          git diff --cached --quiet && echo "圖片無變化，跳過 commit" || \
-            git commit -m "🔄 dashboard $(date -u '+%Y-%m-%d %H:%M UTC')" && git push
+          git commit -m 'chore: update dashboard' || true
+          git push
