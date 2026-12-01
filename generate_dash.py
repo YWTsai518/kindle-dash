@@ -382,7 +382,7 @@ def generate(out_path: str,
         if title_disp != koreader["title"]:
             title_disp = title_disp[:-1] + "â€¦"
 
-        draw.text((MARGIN, y), f"í ½í³– {title_disp}", font=f_ko, fill=FG)
+        draw.text((MARGIN, y), f"ðŸ“– {title_disp}", font=f_ko, fill=FG)
         pct_str = f"{koreader['pct']:.0f}%"
         draw.text((W - MARGIN - tw(draw, pct_str, f_ko), y), pct_str, font=f_ko, fill=FG)
         y += 44
