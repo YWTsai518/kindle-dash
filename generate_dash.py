@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Kindle Paperwhite 3 資訊看板產生器
+Kindle Paperwhite 2 資訊看板產生器
 支援：時鐘、天氣、Google Calendar、KOReader 進度、每日金句
 """
 
@@ -17,11 +17,11 @@ from PIL import Image, ImageDraw, ImageFont
 TZ      = zoneinfo.ZoneInfo("Asia/Taipei")
 LAT     = 25.0330
 LON     = 121.5654
-W, H    = 1072, 1448
+W, H    = 758, 1024
 BG      = 255
 FG      = 0
 GRAY    = 100       # E-ink 要夠深才看得到
-MARGIN  = 64
+MARGIN  = 45
 
 # 字體（GitHub Actions 安裝 fonts-noto-cjk 後的路徑）
 FONT_SANS_REG  = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
@@ -136,7 +136,7 @@ def draw_weather_icon(draw, x, y, size, code):
         for i in range(len(pts)-1):
             draw.line([pts[i], pts[i+1]], fill=FG, width=4)
     else:                                 # 其他：問號
-        draw.text((cx2-10, cy2-15), "?", font=lf(FONT_SANS_BOLD, 36), fill=FG)
+        draw.text((cx2-10, cy2-15), "?", font=lf(FONT_SANS_BOLD, 25), fill=FG)
 
 
 # ── 資料取得 ──────────────────────────────────────────────────────────────
@@ -266,20 +266,20 @@ def generate(out_path: str,
     q_text, q_src = QUOTES[today.timetuple().tm_yday % len(QUOTES)]
 
     # 字體
-    f_date   = lf(FONT_SANS_REG,  42)
-    f_time   = lf(FONT_SANS_BOLD, 190)
-    f_temp   = lf(FONT_SANS_BOLD,  96)
-    f_city   = lf(FONT_SANS_REG,   38)
-    f_dtl    = lf(FONT_SANS_REG,   34)
-    f_fc_day = lf(FONT_SANS_REG,   32)
-    f_fc_hi  = lf(FONT_SANS_BOLD,  38)
-    f_fc_lo  = lf(FONT_SANS_REG,   32)
-    f_ev_tm  = lf(FONT_SANS_BOLD,  34)
-    f_ev_ttl = lf(FONT_SANS_REG,   36)
-    f_q      = lf(FONT_SERIF_BOLD, 46, FONT_SANS_BOLD)
-    f_qsrc   = lf(FONT_SERIF_REG,  34, FONT_SANS_REG)
-    f_ko     = lf(FONT_SANS_REG,   32)
-    f_foot   = lf(FONT_SANS_REG,   30)
+    f_date   = lf(FONT_SANS_REG,  21)
+    f_time   = lf(FONT_SANS_BOLD, 134)
+    f_temp   = lf(FONT_SANS_BOLD,  68)
+    f_city   = lf(FONT_SANS_REG,   27)
+    f_dtl    = lf(FONT_SANS_REG,   24)
+    f_fc_day = lf(FONT_SANS_REG,   23)
+    f_fc_hi  = lf(FONT_SANS_BOLD,  27)
+    f_fc_lo  = lf(FONT_SANS_REG,   23)
+    f_ev_tm  = lf(FONT_SANS_BOLD,  24)
+    f_ev_ttl = lf(FONT_SANS_REG,   25)
+    f_q      = lf(FONT_SERIF_BOLD, 33, FONT_SANS_BOLD)
+    f_qsrc   = lf(FONT_SERIF_REG,  24, FONT_SANS_REG)
+    f_ko     = lf(FONT_SANS_REG,   23)
+    f_foot   = lf(FONT_SANS_REG,   21)
 
     img  = Image.new("L", (W, H), BG)
     draw = ImageDraw.Draw(img)
@@ -301,7 +301,7 @@ def generate(out_path: str,
     # ── 天氣 ──────────────────────────────────────────────────────────────
     if weather:
         wx = weather
-        icon_size = 90
+        icon_size = 64
         draw_weather_icon(draw, MARGIN, y - 10, icon_size, wx["code"])
 
         temp_str = f"{wx['temp']}°"
@@ -382,7 +382,7 @@ def generate(out_path: str,
         if title_disp != koreader["title"]:
             title_disp = title_disp[:-1] + "…"
 
-        draw.text((MARGIN, y), f"📖 {title_disp}", font=f_ko, fill=FG)
+        draw.text((MARGIN, y), f"������ {title_disp}", font=f_ko, fill=FG)
         pct_str = f"{koreader['pct']:.0f}%"
         draw.text((W - MARGIN - tw(draw, pct_str, f_ko), y), pct_str, font=f_ko, fill=FG)
         y += 44
