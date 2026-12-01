@@ -28,19 +28,10 @@ jobs:
       - name: Install dependencies
         run: pip install Pillow requests icalendar python-dateutil
 
-      - name: Generate dashboard
+      - name: Generate dashboard (758x1024 for PW2)
         env:
           GCAL_ICAL_URL: ${{ secrets.GCAL_ICAL_URL }}
         run: python generate_dash.py --out dashboard.png
-
-      - name: Resize for Kindle PW2 758x1024
-        run: |
-          python - <<'EOF'
-from PIL import Image
-img = Image.open('dashboard.png').convert('L')
-img = img.resize((758, 1024), Image.LANCZOS)
-img.save('dashboard.png')
-EOF
 
       - name: Commit and push
         run: |
