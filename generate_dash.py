@@ -292,9 +292,11 @@ def generate(out_path: str,
               font=f_date, fill=FG)
     y += 56
 
-    # ── 時鐘 ──────────────────────────────────────────────────────────────
-    cx_text(draw, y, now.strftime("%H:%M"), f_time)
-    y += 210
+    # ── 大日期顯示（時鐘由 KOReader overlay 負責）──────────────────────────
+    cx_text(draw, y, f"{today.month}/{today.day}", f_time)
+    y += 160
+    cx_text(draw, y, f"星期{WEEKDAY_ZH[today.weekday()]}", f_temp)
+    y += 70
 
     hline(draw, y); y += 36
 
